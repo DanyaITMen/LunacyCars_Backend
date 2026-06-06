@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36616.10
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunacyCars.Core", "LunacyCars.Core\LunacyCars.Core.csproj", "{97210C00-104A-4A08-995D-2201B827E8B8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunacyCars.DAL", "LunacyCars.DAL\LunacyCars.DAL.csproj", "{3C4ED8A8-1B24-41FB-A122-9E12D6732619}"
+	ProjectSection(ProjectDependencies) = postProject
+		{97210C00-104A-4A08-995D-2201B827E8B8} = {97210C00-104A-4A08-995D-2201B827E8B8}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunacyCars.API", "LunacyCars.API\LunacyCars.API.csproj", "{618FD6F9-E54B-4E99-85CF-0B947640AFD1}"
+	ProjectSection(ProjectDependencies) = postProject
+		{3C4ED8A8-1B24-41FB-A122-9E12D6732619} = {3C4ED8A8-1B24-41FB-A122-9E12D6732619}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunacyCars.BLL", "LunacyCars.BLL\LunacyCars.BLL.csproj", "{2FC6B4FE-8CBD-4776-ADA4-D4FF70D597FE}"
+	ProjectSection(ProjectDependencies) = postProject
+		{97210C00-104A-4A08-995D-2201B827E8B8} = {97210C00-104A-4A08-995D-2201B827E8B8}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{97210C00-104A-4A08-995D-2201B827E8B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97210C00-104A-4A08-995D-2201B827E8B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97210C00-104A-4A08-995D-2201B827E8B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97210C00-104A-4A08-995D-2201B827E8B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C4ED8A8-1B24-41FB-A122-9E12D6732619}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C4ED8A8-1B24-41FB-A122-9E12D6732619}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C4ED8A8-1B24-41FB-A122-9E12D6732619}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C4ED8A8-1B24-41FB-A122-9E12D6732619}.Release|Any CPU.Build.0 = Release|Any CPU
+		{618FD6F9-E54B-4E99-85CF-0B947640AFD1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{618FD6F9-E54B-4E99-85CF-0B947640AFD1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{618FD6F9-E54B-4E99-85CF-0B947640AFD1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{618FD6F9-E54B-4E99-85CF-0B947640AFD1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FC6B4FE-8CBD-4776-ADA4-D4FF70D597FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FC6B4FE-8CBD-4776-ADA4-D4FF70D597FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FC6B4FE-8CBD-4776-ADA4-D4FF70D597FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FC6B4FE-8CBD-4776-ADA4-D4FF70D597FE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0FCA1FF6-B126-457A-8D59-5166D5A33AEB}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,6 @@
+@LunacyCars.API_HostAddress = http://localhost:5188
+
+GET {{LunacyCars.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
