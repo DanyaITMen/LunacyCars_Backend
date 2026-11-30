@@ -16,24 +16,24 @@ using LunacyCars.BLL.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Додаємо контролери
+// 1. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 builder.Services.AddControllers();
 
-// ДОДАНО: Налаштування FluentValidation (ВИПРАВЛЕНО)
+// пїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ FluentValidation (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 builder.Services.AddValidatorsFromAssemblyContaining<CarCreateDtoValidator>();
 
 builder.Services.AddEndpointsApiExplorer();
 
-// 2. Налаштування Swagger для підтримки JWT токенів
+// 2. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Swagger пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ JWT пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "LunacyCars API", Version = "v1" });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "Введіть JWT токен у форматі: Bearer {ваш_токен}",
+        Description = "пїЅпїЅпїЅпїЅпїЅпїЅ JWT пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ: Bearer {пїЅпїЅпїЅ_пїЅпїЅпїЅпїЅпїЅ}",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.ApiKey,
@@ -56,11 +56,11 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// 3. Підключення до БД
+// 3. ПіпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 4. Реєстрація UnitOfWork та всіх сервісів бізнес-логіки
+// 4. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UnitOfWork пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ICarService, CarService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -69,23 +69,23 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IChatService, ChatService>();
 
-// 5. Реєстрація AutoMapper
+// 5. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ AutoMapper
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<MappingProfile>();
 });
 
-// ДОЗВІЛ ДЛЯ ФРОНТЕНДУ (CORS)
+// пїЅпїЅпїЅВІпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (CORS)
 builder.Services.AddCors(options => {
     options.AddPolicy("ReactApp", policy => {
-        policy.WithOrigins("http://localhost:5173") // Порт твого Vite
+        policy.WithOrigins("http://localhost:5173") // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ Vite
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
     });
 });
 
-// 6. Налаштування JWT авторизації
+// 6. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ JWT пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -93,6 +93,16 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var id = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+            if (!int.TryParse(id, out var userId) || !await db.Users.AnyAsync(u => u.Id == userId && !u.IsBlocked))
+                context.Fail("РђРєР°СѓРЅС‚ РЅРµРґРѕСЃС‚СѓРїРЅРёР№.");
+        }
+    };
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -107,13 +117,13 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-// 7. Middleware для глобальної обробки помилок
+// 7. Middleware пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-// Дозвіл на роздачу статичних файлів (картинок) з папки wwwroot
+// пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅ wwwroot
 app.UseStaticFiles();
 
-// 8. Налаштування HTTP пайплайну (ВИПРАВЛЕНО)
+// 8. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ HTTP пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -126,7 +136,7 @@ app.UseStaticFiles();
 
 app.UseCors("ReactApp");
 
-// 9. Авторизація та автентифікація
+// 9. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 app.UseAuthentication();
 app.UseAuthorization();
 

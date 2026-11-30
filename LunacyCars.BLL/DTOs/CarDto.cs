@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace LunacyCars.BLL.DTOs
 {
@@ -10,6 +10,11 @@ namespace LunacyCars.BLL.DTOs
         public int Year { get; set; }
         public decimal Price { get; set; }
         public int Mileage { get; set; }
+        public DateOnly? LastServiceDate { get; set; }
+        [System.ComponentModel.DataAnnotations.StringLength(2000)]
+        public string? ReportedDamage { get; set; }
+        public bool IsSold { get; set; }
+        public List<PriceEntryDto> PriceHistory { get; set; } = new();
         public string? Description { get; set; }
 
         public string? VinCode { get; set; }
@@ -28,6 +33,7 @@ namespace LunacyCars.BLL.DTOs
 
         public List<ImageDto> Images { get; set; } = new List<ImageDto>();
 
+        public int UserId { get; set; }
         public string OwnerName { get; set; } = string.Empty;
         public string OwnerEmail { get; set; } = string.Empty;
 
@@ -37,6 +43,7 @@ namespace LunacyCars.BLL.DTOs
         public int ViewsCount { get; set; }
 
         // Щоб React знав, чи малювати синю галочку верифікації біля імені продавця
+        public bool OwnerIsDealership { get; set; }
         public bool OwnerIsPremium { get; set; }
 
         public DateTime CreatedAt { get; set; }

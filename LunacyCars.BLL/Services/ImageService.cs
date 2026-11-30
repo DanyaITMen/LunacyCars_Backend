@@ -1,61 +1,38 @@
-﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using System;
-using System.IO;
-using System.Threading.Tasks;
-using LunacyCars.BLL.DTOs;
 using LunacyCars.BLL.Interfaces;
-using LunacyCars.Core.Entities;
-using LunacyCars.Core.Interfaces;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 
-namespace LunacyCars.BLL.Services
+namespace LunacyCars.BLL.Services;
+
+public class ImageService(IWebHostEnvironment environment) : IImageService
 {
-    public class ImageService : IImageService
+    private string Folder => Path.Combine(environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "uploads");
+
+    public async Task<string> StoreAsync(IFormFile file)
     {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IWebHostEnvironment _environment; // Дозволяє отримати шлях до папки wwwroot
-
-        public ImageService(IUnitOfWork unitOfWork, IWebHostEnvironment environment)
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (file.Length is <= 0 or > 10485760 || ext is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+            throw new ArgumentException("Оберіть JPG, PNG або WEBP розміром до 10 МБ.");
+        Directory.CreateDirectory(Folder);
+        var name = Guid.NewGuid().ToString("N") + ext;
+        var path = Path.Combine(Folder, name);
+        try
         {
-            _unitOfWork = unitOfWork;
-            _environment = environment;
+            await using var stream = new FileStream(path, FileMode.CreateNew);
+            await file.CopyToAsync(stream);
+            return "/uploads/" + name;
         }
-
-        public async Task<ImageDto> UploadImageAsync(int carId, IFormFile file, bool isMain)
+        catch
         {
-            // 1. Перевірка, чи файл не порожній
-            if (file == null || file.Length == 0)
-                throw new Exception("Файл не знайдено або він порожній");
-
-            // 2. Створюємо шлях до папки wwwroot/uploads
-            var webRootPath = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-            var uploadsFolder = Path.Combine(webRootPath, "uploads");
-
-            if (!Directory.Exists(uploadsFolder))
-                Directory.CreateDirectory(uploadsFolder);
-
-            // 3. Генеруємо унікальне ім'я (щоб дві машини з фото 1.jpg не перетерли одна одну)
-            var uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            // 4. Зберігаємо фізичний файл на диск
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(fileStream);
-            }
-
-            // 5. Записуємо інформацію в Базу Даних
-            var image = new Image
-            {
-                CarId = carId,
-                Url = "/uploads/" + uniqueFileName, // Відносний шлях для фронтенду
-                IsMain = isMain
-            };
-
-            await _unitOfWork.Images.AddAsync(image);
-            await _unitOfWork.CompleteAsync();
-
-            return new ImageDto { Id = image.Id, Url = image.Url, IsMain = image.IsMain };
+            File.Delete(path);
+            throw;
         }
+    }
+
+    public void RemoveFile(string url)
+    {
+        var name = Path.GetFileName(url);
+        if (url == "/uploads/" + name && Guid.TryParse(Path.GetFileNameWithoutExtension(name), out _))
+            File.Delete(Path.Combine(Folder, name));
     }
 }

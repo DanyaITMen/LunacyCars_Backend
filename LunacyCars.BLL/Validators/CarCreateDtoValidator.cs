@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using LunacyCars.BLL.DTOs;
 using System;
 
@@ -23,6 +23,10 @@ namespace LunacyCars.BLL.Validators
 
             RuleFor(x => x.Price)
                 .GreaterThan(0).WithMessage("Ціна має бути більшою за нуль.");
+
+            RuleFor(x => x.LastServiceDate)
+                .Must(date => !date.HasValue || date.Value <= DateOnly.FromDateTime(DateTime.Today))
+                .WithMessage("Дата останнього ТО не може бути в майбутньому.");
 
             RuleFor(x => x.Mileage)
                 .GreaterThanOrEqualTo(0).WithMessage("Пробіг не може бути від'ємним.");

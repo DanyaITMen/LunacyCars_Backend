@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using LunacyCars.Core.Enums;
 
 namespace LunacyCars.Core.Entities
@@ -8,6 +8,8 @@ namespace LunacyCars.Core.Entities
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
 
+        public bool IsDealership { get; set; }
+        public bool IsBlocked { get; set; }
         public bool IsPremium { get; set; } = false;
 
         // Тут зберігаємо захешований пароль

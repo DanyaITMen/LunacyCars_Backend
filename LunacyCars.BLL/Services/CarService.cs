@@ -1,4 +1,4 @@
-﻿    using AutoMapper;
+    using AutoMapper;
     using LunacyCars.BLL.DTOs;
     using LunacyCars.BLL.Interfaces;
     using LunacyCars.Core.Entities;
@@ -43,7 +43,7 @@
                 }
 
                 // ── ДОДАНО: Сортування ТОП-видачі (Premium завжди зверху) ──
-                cars = cars
+                cars = cars.Where(c => !c.IsSold)
                     .OrderByDescending(c => c.User != null && c.User.IsPremium)
                     .ThenByDescending(c => c.Id);
 
@@ -52,13 +52,12 @@
 
             public async Task<CarDto?> GetCarByIdAsync(int id)
             {
-                var car = await _unitOfWork.Cars.GetFirstOrDefaultAsync(c => c.Id == id, c => c.Images, c => c.User);
+                var car = await _unitOfWork.Cars.GetFirstOrDefaultAsync(c => c.Id == id, c => c.Images, c => c.User, c => c.PriceHistory);
 
                 if (car != null)
                 {
                     // ── ДОДАНО: Інкремент лічильника переглядів ──
                     car.ViewsCount++;
-                    _unitOfWork.Cars.Update(car);
                     await _unitOfWork.CompleteAsync();
                 }
 
@@ -77,7 +76,7 @@
                     var userCarsFilter = new LunacyCars.Core.Entities.CarFilterParams { UserId = userId };
                     var existingCars = await _unitOfWork.Cars.GetFilteredCarsAsync(userCarsFilter);
 
-                    if (existingCars.Count() >= 5)
+                    if (existingCars.Count(c => !c.IsSold) >= 5)
                     {
                         throw new System.Exception("Досягнуто ліміт безкоштовних оголошень (макс. 5). Придбайте Premium для безліміту!");
                     }
@@ -103,7 +102,6 @@
                 _mapper.Map(dto, car);
                 car.UpdatedAt = System.DateTime.UtcNow;
 
-                _unitOfWork.Cars.Update(car);
                 await _unitOfWork.CompleteAsync();
             }
 

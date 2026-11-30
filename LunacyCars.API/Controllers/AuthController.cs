@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using LunacyCars.BLL.DTOs;
 using LunacyCars.BLL.Interfaces;
@@ -28,8 +28,8 @@ namespace LunacyCars.API.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
         {
-            var result = await _authService.LoginAsync(dto);
-            return Ok(result);
+            try { return Ok(await _authService.LoginAsync(dto)); }
+            catch (UnauthorizedAccessException) { return StatusCode(403, new { message = "Акаунт заблоковано." }); }
         }
     }
 }

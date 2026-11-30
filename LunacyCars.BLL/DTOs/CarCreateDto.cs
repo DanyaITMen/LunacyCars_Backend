@@ -1,4 +1,4 @@
-﻿namespace LunacyCars.BLL.DTOs
+namespace LunacyCars.BLL.DTOs
 {
     public class CarCreateDto
     {
@@ -8,6 +8,9 @@
         public decimal Price { get; set; }
         public int Mileage { get; set; }
         public string? VinCode { get; set; }
+        public DateOnly? LastServiceDate { get; set; }
+        [System.ComponentModel.DataAnnotations.StringLength(2000)]
+        public string? ReportedDamage { get; set; }
         public string? Description { get; set; }
 
         // ── ДОДАНІ НОВІ ПОЛЯ ──

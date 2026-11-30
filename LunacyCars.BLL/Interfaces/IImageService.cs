@@ -1,11 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
-using System.Threading.Tasks;
-using LunacyCars.BLL.DTOs;
+using Microsoft.AspNetCore.Http;
 
-namespace LunacyCars.BLL.Interfaces
+namespace LunacyCars.BLL.Interfaces;
+
+public interface IImageService
 {
-    public interface IImageService
-    {
-        Task<ImageDto> UploadImageAsync(int carId, IFormFile file, bool isMain);
-    }
+    Task<string> StoreAsync(IFormFile file);
+    void RemoveFile(string url);
 }

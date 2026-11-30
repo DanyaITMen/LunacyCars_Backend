@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -24,7 +24,7 @@ namespace LunacyCars.BLL.Services
         {
             // Перевіряємо, чи існує взагалі така машина
             var car = await _unitOfWork.Cars.GetByIdAsync(dto.CarId);
-            if (car == null) throw new Exception("Автомобіль не знайдено");
+            if (car == null || car.IsSold) throw new Exception("Автомобіль не знайдено");
 
             var order = _mapper.Map<Order>(dto);
             order.BuyerId = buyerId;

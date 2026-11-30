@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LunacyCars.BLL.DTOs;
 using LunacyCars.Core.Entities;
 using System;
@@ -14,9 +14,11 @@ namespace LunacyCars.BLL.Profiles
         public MappingProfile()
         {
             // Кажемо AutoMapper: "Навчись перетворювати Car на CarDto і навпаки"
+            CreateMap<CarPriceEntry, PriceEntryDto>();
             CreateMap<Car, CarDto>()
     .ForMember(dest => dest.OwnerIsPremium, opt => opt.MapFrom(src => src.User.IsPremium))
     .ForMember(dest => dest.OwnerName, opt => opt.MapFrom(src => src.User.Name))
+    .ForMember(dest => dest.OwnerIsDealership, opt => opt.MapFrom(src => src.User.IsDealership))
     .ForMember(dest => dest.OwnerEmail, opt => opt.MapFrom(src => src.User.Email))
     .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));        
 

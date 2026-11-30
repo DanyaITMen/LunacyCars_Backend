@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -84,7 +84,8 @@ namespace LunacyCars.BLL.Services
             // 1. Якщо ми відповідаємо у вже існуючому чаті
             if (dto.ChatRoomId.HasValue)
             {
-                room = await _context.ChatRooms.FirstOrDefaultAsync(r => r.Id == dto.ChatRoomId);
+                room = await _context.ChatRooms.FirstOrDefaultAsync(r => r.Id == dto.ChatRoomId && (r.BuyerId == senderId || r.SellerId == senderId));
+                if (room == null) throw new Exception("Чат не знайдено або доступ заборонено.");
             }
             // 2. Якщо ми пишемо вперше зі сторінки автомобіля
             else if (dto.CarId.HasValue)
@@ -95,6 +96,8 @@ namespace LunacyCars.BLL.Services
                 // Перевіряємо, чи вже є чат між цим покупцем і цим авто
                 room = await _context.ChatRooms
                     .FirstOrDefaultAsync(r => r.CarId == dto.CarId && r.BuyerId == senderId);
+
+                if (room == null && car.IsSold) throw new Exception("Авто вже продано.");
 
                 // Якщо немає — створюємо нову кімнату
                 if (room == null)
@@ -123,6 +126,9 @@ namespace LunacyCars.BLL.Services
                 CreatedAt = DateTime.UtcNow
             };
 
+            var recipient = senderId == room.BuyerId ? room.SellerId : room.BuyerId;
+            if (recipient != senderId) _context.Notices.Add(new MarketNotice { Kind = "chat", UserId = recipient,
+                TargetId = room.Id, CarId = room.CarId, Text = $"Нове повідомлення щодо оголошення №{room.CarId}" });
             _context.Messages.Add(message);
             await _context.SaveChangesAsync();
 

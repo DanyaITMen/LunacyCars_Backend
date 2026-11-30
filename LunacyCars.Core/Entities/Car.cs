@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace LunacyCars.Core.Entities
 {
@@ -23,6 +23,12 @@ namespace LunacyCars.Core.Entities
 
         public int UserId { get; set; }
         public User User { get; set; } = null!;
+
+        public DateOnly? LastServiceDate { get; set; }
+        [System.ComponentModel.DataAnnotations.StringLength(2000)]
+        public string? ReportedDamage { get; set; }
+        public bool IsSold { get; set; }
+        public ICollection<CarPriceEntry> PriceHistory { get; set; } = new List<CarPriceEntry>();
 
         public int ViewsCount { get; set; } = 0;
 

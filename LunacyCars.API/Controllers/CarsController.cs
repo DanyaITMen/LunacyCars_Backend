@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -14,13 +14,12 @@ namespace LunacyCars.API.Controllers
     public class CarsController : ControllerBase
     {
         private readonly ICarService _carService;
-        private readonly IImageService _imageService;
+
         private readonly IUserService _userService;
 
-        public CarsController(ICarService carService, IImageService imageService, IUserService userService)
+        public CarsController(ICarService carService, IUserService userService)
         {
             _carService = carService;
-            _imageService = imageService;
             _userService = userService;
         }
 
@@ -93,44 +92,7 @@ namespace LunacyCars.API.Controllers
             return NoContent();
         }
 
-        [HttpPost("{id}/images")]
-        [Authorize]
-        public async Task<ActionResult> UploadCarImages(int id, [FromForm] List<IFormFile> photos)
-        {
-            if (photos == null || photos.Count == 0)
-                return BadRequest(new { message = "Не передано жодного фото." });
 
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdString, out int userId)) return Unauthorized();
-
-            // ── ДОДАНО: Перевірка ліміту фотографій для Premium/Free ──
-            var userProfile = await _userService.GetProfileAsync(userId);
-            int maxPhotos = userProfile.IsPremium ? 20 : 5;
-
-            if (photos.Count > maxPhotos)
-            {
-                return BadRequest(new { message = $"Для вашого акаунта максимально дозволено {maxPhotos} фото. Придбайте Premium для розширення ліміту." });
-            }
-
-            var uploadedImages = new List<ImageDto>();
-            bool isMain = true;
-
-            foreach (var photo in photos)
-            {
-                try
-                {
-                    var imageDto = await _imageService.UploadImageAsync(id, photo, isMain);
-                    uploadedImages.Add(imageDto);
-                    isMain = false;
-                }
-                catch (System.Exception ex)
-                {
-                    return BadRequest(new { message = $"Помилка завантаження фото: {ex.Message}" });
-                }
-            }
-
-            return Ok(new { message = "Фото успішно завантажено", images = uploadedImages });
-        }
 
         [HttpPost("{id}/favorite")]
         [Authorize]

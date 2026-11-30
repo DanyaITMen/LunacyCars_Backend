@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -35,6 +35,7 @@ namespace LunacyCars.BLL.Services
             var user = new User
             {
                 Name = dto.Name,
+                IsDealership = dto.IsDealership,
                 Email = dto.Email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password), // Магія хешування
                 Role = UserRole.User // За замовчуванням всі звичайні юзери
@@ -58,6 +59,8 @@ namespace LunacyCars.BLL.Services
             // 2. Перевіряємо хеш пароля
             if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 throw new Exception("Невірний Email або пароль!");
+
+            if (user.IsBlocked) throw new UnauthorizedAccessException("Акаунт заблоковано.");
 
             // 3. Усе ок - видаємо токен
             var token = GenerateJwtToken(user);
